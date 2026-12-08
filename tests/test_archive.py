@@ -8,6 +8,8 @@ import collect as c
 class Text(unittest.TestCase):
     def test_hash(self):
         for d in c.read(c.DATA / "status.json")["documents"].values():
+            times = [v["date"] for v in d["versions"]]
+            self.assertEqual(times, sorted(times))
             for v in d["versions"]:
                 self.assertEqual(
                     c.sha(c.read(c.DATA / v["file"])["text"]), v["text_sha256"]

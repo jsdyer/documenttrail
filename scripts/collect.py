@@ -82,8 +82,11 @@ def record(k, s, versions, b, url, observed, date="", commit=""):
 def history(k, s, versions, seed):
     path = s["path"]
     if seed:
-        for f in sorted((seed / "docversions" / path.replace("/", "_")).glob("*.json")):
-            x = read(f)
+        entries = (
+            read(f)
+            for f in (seed / "docversions" / path.replace("/", "_")).glob("*.json")
+        )
+        for x in sorted(entries, key=lambda row: row["date"]):
             record(
                 k,
                 s,
