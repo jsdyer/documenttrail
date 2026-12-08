@@ -1,16 +1,28 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "documenttrail",
+  "title": "Document Trail",
+  "description": "Choose two saved versions of a government document. See the exact wording added and removed, when we observed it and where it came from.",
+  "category": "disclosures",
+  "tags": [
+    "government",
+    "documents",
+    "privacy",
+    "notices",
+    "policy",
+    "revisions",
+    "PDFs",
+    "differences",
+    "Canada",
+    "change",
+    "history"
+  ],
+  "icon": "files",
+  "url": "/documenttrail/",
+  "source": "https://github.com/jsdyer/documenttrail",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Selected official Canadian HTML pages, PDFs and public document histories. Observation times and publisher dates are recorded separately."
   }
 }

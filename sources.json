@@ -1,0 +1,107 @@
+{
+  "licence": {
+    "name": "Weather data licence",
+    "kind": "Markdown",
+    "publisher": "Environment and Climate Change Canada",
+    "path": "docs/licence/readme_en.md",
+    "url": "https://eccc-msc.github.io/open-data/licence/readme_en/"
+  },
+  "usage": {
+    "name": "Weather data usage policy",
+    "kind": "Markdown",
+    "publisher": "Environment and Climate Change Canada",
+    "path": "docs/usage-policy/readme_en.md",
+    "url": "https://eccc-msc.github.io/open-data/usage-policy/readme_en/"
+  },
+  "warnings": {
+    "name": "Weather warning products",
+    "kind": "Markdown",
+    "publisher": "Environment and Climate Change Canada",
+    "path": "docs/msc-data/alerts/readme_alerts_en.md",
+    "url": "https://eccc-msc.github.io/open-data/msc-data/alerts/readme_alerts_en/"
+  },
+  "warning-xml": {
+    "name": "Warning XML files",
+    "kind": "Markdown",
+    "publisher": "Environment and Climate Change Canada",
+    "path": "docs/msc-data/alerts/readme_alerts-datamart_en.md",
+    "url": "https://eccc-msc.github.io/open-data/msc-data/alerts/readme_alerts-datamart_en/"
+  },
+  "warning-map": {
+    "name": "Warning map services",
+    "kind": "Markdown",
+    "publisher": "Environment and Climate Change Canada",
+    "path": "docs/msc-data/alerts/readme_alerts-geomet_en.md",
+    "url": "https://eccc-msc.github.io/open-data/msc-data/alerts/readme_alerts-geomet_en/"
+  },
+  "faq": {
+    "name": "Weather data FAQ",
+    "kind": "Markdown",
+    "publisher": "Environment and Climate Change Canada",
+    "path": "docs/faq/readme_en.md",
+    "url": "https://eccc-msc.github.io/open-data/faq/readme_en/"
+  },
+  "datamart": {
+    "name": "MSC Datamart",
+    "kind": "Markdown",
+    "publisher": "Environment and Climate Change Canada",
+    "path": "docs/msc-datamart/readme_en.md",
+    "url": "https://eccc-msc.github.io/open-data/msc-datamart/readme_en/"
+  },
+  "geomet": {
+    "name": "MSC GeoMet",
+    "kind": "Markdown",
+    "publisher": "Environment and Climate Change Canada",
+    "path": "docs/msc-geomet/readme_en.md",
+    "url": "https://eccc-msc.github.io/open-data/msc-geomet/readme_en/"
+  },
+  "privacy": {
+    "name": "Canada.ca privacy notice",
+    "kind": "HTML",
+    "publisher": "Government of Canada",
+    "url": "https://www.canada.ca/en/transparency/privacy.html",
+    "expect": "privacy"
+  },
+  "terms": {
+    "name": "Canada.ca terms and conditions",
+    "kind": "HTML",
+    "publisher": "Government of Canada",
+    "url": "https://www.canada.ca/en/transparency/terms.html",
+    "expect": "terms and conditions"
+  },
+  "open-licence": {
+    "name": "Open Government Licence – Canada",
+    "kind": "HTML",
+    "publisher": "Government of Canada",
+    "url": "https://open.canada.ca/en/open-government-licence-canada",
+    "expect": "open government licence"
+  },
+  "data-licence": {
+    "name": "Statistics Canada Open Licence",
+    "kind": "HTML",
+    "publisher": "Statistics Canada",
+    "url": "https://www.statcan.gc.ca/en/reference/licence",
+    "expect": "statistics canada open licence"
+  },
+  "crtc-intervene": {
+    "name": "CRTC participation guide",
+    "kind": "HTML",
+    "publisher": "CRTC",
+    "url": "https://crtc.gc.ca/eng/info_sht/g4.htm",
+    "expect": "crtc public proceedings"
+  },
+  "access": {
+    "name": "Request government information",
+    "kind": "HTML",
+    "publisher": "Government of Canada",
+    "url": "https://www.canada.ca/en/treasury-board-secretariat/services/access-information-privacy/access-information/request-information.html",
+    "expect": "information"
+  },
+  "crtc-unlocking": {
+    "name": "Telecom Decision CRTC 2026-306",
+    "kind": "PDF",
+    "publisher": "CRTC",
+    "url": "https://crtc.gc.ca/eng/archive/2026/2026-306.pdf",
+    "expect": "2026-306"
+  }
+}

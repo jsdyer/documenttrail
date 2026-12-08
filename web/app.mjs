@@ -1,40 +1,185 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
-}
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
+import {
+  $,
+  el,
+  link,
+  get,
+  select,
+  query,
+  state,
+  fail,
+  status,
+  stamp,
+  fold,
+} from "./shared.mjs";
+import { compare } from "./model.mjs";
+async function start() {
+  const s = await get("./data/status.json"),
+    docs = s.documents,
+    p = query();
+  status(s);
+  let serial = 0,
+    full = false,
+    index = 0;
+  function menu(id, a, b) {
+    const items = Object.entries(docs)
+      .filter(
+        ([k, d]) =>
+          d.versions.length &&
+          fold([d.name, d.publisher, d.kind].join(" ")).includes(
+            fold($("q").value),
+          ),
+      )
+      .map(([k, d]) => [k, d.name + " · " + d.versions.length]);
+    select("doc", items, id);
+    dates(a, b);
+  }
+  function dates(a, b) {
+    const d = docs[$("doc").value],
+      v = d?.versions || [],
+      n = v.length;
+    $("about").replaceChildren();
+    if (d)
+      $("about").append(
+        link(d.name + " ↗", d.url),
+        " · " +
+          d.publisher +
+          " · " +
+          d.kind +
+          " · " +
+          (d.error ? "Earlier copy retained. " : "") +
+          "Last successful check " +
+          stamp(d.checked),
+      );
+    const pairs = v.map((x, i) => [x.date, stamp(x.date) + " · " + (i + 1)]);
+    select("a", pairs, a || v[Math.max(0, n - 2)]?.date);
+    select("b", pairs, b || v.at(-1)?.date);
+    for (const k of ["a", "b", "context"]) $(k).disabled = n < 2;
+    draw().catch(fail);
+  }
+  async function draw() {
+    const ticket = ++serial,
+      k = $("doc").value,
+      d = docs[k];
+    index = 0;
+    for (const id of ["evidence", "diff", "summary", "basis"])
+      $(id).replaceChildren();
+    $("next").hidden = true;
+    $("name").textContent =
+      d?.name || "No matching documents. Try a shorter search.";
+    if (!d) return;
+    const [l, r] = ["a", "b"].map((id) => d.versions[$(id).selectedIndex]);
+    state({ doc: k, from: l.date, to: r.date, context: full ? "all" : "" });
+    $("basis").textContent = d.path
+      ? "Publisher commit dates"
+      : "First observed by CoolCode";
+    if (l.date > r.date) {
+      $("summary").textContent = "Choose an earlier date on the left.";
+      return;
     }
-  });
+    const pair = l !== r ? [l, r] : [l];
+    pair.forEach((v, i) => {
+      const box = el("div", null, "panel");
+      box.append(
+        el(
+          "div",
+          pair.length === 1 ? "Saved edition" : i ? "Later" : "Earlier",
+          "tag",
+        ),
+        el("h3", stamp(v.date)),
+      );
+      if (v.modified)
+        box.append(el("p", "Page date supplied by publisher · " + v.modified));
+      box.append(
+        el(
+          "p",
+          "Observed " +
+            stamp(v.observed) +
+            " · Confirmed " +
+            stamp(v.last_seen),
+          "fine",
+        ),
+        link(
+          d.path ? "Original at this commit" : "Current publisher copy",
+          v.source,
+        ),
+        " · ",
+        link("Saved text (JSON)", "./data/" + v.file),
+      );
+      const h = el("details");
+      h.append(
+        el("summary", "Check saved text"),
+        el("code", "SHA-256 · " + v.text_sha256),
+      );
+      box.append(h);
+      $("evidence").append(box);
+    });
+    const texts = await Promise.all(pair.map((v) => get("./data/" + v.file)));
+    if (ticket !== serial) return;
+    if (pair.length === 1) {
+      $("summary").textContent =
+        d.versions.length === 1
+          ? "First capture. A comparison will appear when the extracted text changes."
+          : "Same edition selected. Choose two dates to compare.";
+      $("diff").append(el("article", texts[0].text, "panel passage"));
+      return;
+    }
+    const groups = compare(texts[0].text, texts[1].text),
+      changes = groups.filter((g) => !g.same);
+    $("summary").textContent =
+      changes.length +
+      " changed passages · " +
+      changes.reduce((n, g) => n + g.before, 0) +
+      " lines removed · " +
+      changes.reduce((n, g) => n + g.after, 0) +
+      " lines added";
+    $("next").hidden = !changes.length;
+    let n = 0;
+    for (const g of groups) {
+      if (g.same) {
+        if (full) $("diff").append(el("p", g.parts[0][1], "passage"));
+        continue;
+      }
+      const box = el("article", null, "panel");
+      box.tabIndex = -1;
+      box.append(el("h3", "Change " + ++n));
+      for (const [side, op, label] of [
+        ["before", "-", "− Earlier"],
+        ["after", "+", "＋ Later"],
+      ]) {
+        if (!g[side]) continue;
+        const para = el("div", null, "passage " + side);
+        para.append(el("div", label, "tag"));
+        for (const [action, value] of g.parts)
+          if (action === "=") para.append(value);
+          else if (action === op)
+            para.append(el(op === "-" ? "del" : "ins", value));
+        box.append(para);
+      }
+      $("diff").append(box);
+    }
+  }
+  $("next").onclick = () => {
+    const a = $("diff").querySelectorAll("article"),
+      n = a[index++ % a.length];
+    n.focus();
+    n.scrollIntoView();
+  };
+  $("q").oninput = () => menu($("doc").value);
+  $("doc").onchange = () => dates();
+  for (const k of ["a", "b"]) $(k).onchange = () => draw().catch(fail);
+  function label() {
+    $("context").setAttribute("aria-pressed", full);
+    $("context").textContent = full
+      ? "Hide unchanged text"
+      : "Show unchanged text";
+  }
+  $("context").onclick = () => {
+    full = !full;
+    label();
+    draw().catch(fail);
+  };
+  full = p.get("context") === "all";
+  label();
+  menu(p.get("doc") || "licence", p.get("from"), p.get("to"));
 }
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.
+start().catch(fail);
