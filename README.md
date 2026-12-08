@@ -3,12 +3,14 @@
 Choose two saved versions of a government document. See the exact wording added and removed, when we observed it and where it came from.
 
 <!-- coolcode:guide -->
-Compare two editions of an Environment Canada guide. Switch to a privacy notice to check its observation history, including unchanged checks.
+Compare two editions of an Environment Canada guide. Search for CRA, NEXUS, passports, bank complaints or the Wireless Code. A first capture becomes comparable when the wording changes.
 <!-- /coolcode:guide -->
 
 By Jeffrey Dyer. Free access without an account. The public interface reads saved files. Searches stay in the browser. Shared URLs can contain the selection.
 
 ## Expand or customize
+
+PDF extracts also retain page boundaries for side-by-side inspection. Blank text pages are flagged and no OCR is attempted. A change in file bytes with matching extracted text is logged separately. It can reflect markup, layout or metadata. The latest page layout for an unchanged text edition is displayed. Publisher links may now point to a newer file.
 
 Add a reviewed public document to sources.json. Provide a stable URL, publisher, format and expected heading or PDF identifier. For the ECCC Markdown archive supply its repository path. Check reuse and exclusions for each addition. Sources include Government of Canada pages, Statistics Canada, CRTC and Environment and Climate Change Canada (ECCC). Crown copyright. These are independent extracts with no publisher endorsement. See the original terms at https://www.canada.ca/en/transparency/terms.html and ECCC’s licence at https://eccc-msc.github.io/open-data/licence/readme_en/.
 

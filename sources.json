@@ -103,5 +103,75 @@
     "publisher": "CRTC",
     "url": "https://crtc.gc.ca/eng/archive/2026/2026-306.pdf",
     "expect": "2026-306"
+  },
+  "cra-privacy": {
+    "name": "CRA privacy statement",
+    "publisher": "Canada Revenue Agency",
+    "kind": "HTML",
+    "url": "https://www.canada.ca/en/revenue-agency/corporate/privacy-notice.html",
+    "expect": "privacy statement"
+  },
+  "cra-account": {
+    "name": "Sign in to your CRA account",
+    "publisher": "Canada Revenue Agency",
+    "kind": "HTML",
+    "url": "https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html",
+    "expect": "cra account"
+  },
+  "child-benefit": {
+    "name": "Canada child benefit",
+    "publisher": "Canada Revenue Agency",
+    "kind": "HTML",
+    "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit-overview.html",
+    "expect": "canada child benefit"
+  },
+  "bank-complaints": {
+    "name": "How to file a complaint with your bank",
+    "publisher": "Financial Consumer Agency of Canada",
+    "kind": "HTML",
+    "url": "https://www.canada.ca/en/financial-consumer-agency/services/complaints/file-complaint-financial-institution.html",
+    "expect": "complaint with your bank"
+  },
+  "nexus": {
+    "name": "NEXUS program",
+    "publisher": "Canada Border Services Agency",
+    "kind": "HTML",
+    "url": "https://www.cbsa-asfc.gc.ca/prog/nexus/menu-eng.html",
+    "expect": "nexus"
+  },
+  "passports": {
+    "name": "Canadian passport service standards",
+    "publisher": "Immigration, Refugees and Citizenship Canada",
+    "kind": "HTML",
+    "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-passports/processing-times.html",
+    "expect": "service standards"
+  },
+  "service-canada": {
+    "name": "Service Canada",
+    "publisher": "Employment and Social Development Canada",
+    "kind": "HTML",
+    "url": "https://www.canada.ca/en/employment-social-development/corporate/portfolio/service-canada.html",
+    "expect": "service canada"
+  },
+  "personal-access": {
+    "name": "Accessing your personal information",
+    "publisher": "Office of the Privacy Commissioner of Canada",
+    "kind": "HTML",
+    "url": "https://www.priv.gc.ca/en/privacy-topics/accessing-personal-information/accessing-your-personal-information/",
+    "expect": "accessing your personal information"
+  },
+  "wireless-code": {
+    "name": "The Wireless Code, simplified",
+    "publisher": "CRTC",
+    "kind": "HTML",
+    "url": "https://crtc.gc.ca/eng/phone/mobile/codesimpl.htm",
+    "expect": "wireless code"
+  },
+  "internet-code": {
+    "name": "The Internet Code",
+    "publisher": "CRTC",
+    "kind": "HTML",
+    "url": "https://crtc.gc.ca/eng/internet/code.htm",
+    "expect": "internet code"
   }
 }

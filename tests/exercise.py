@@ -11,3 +11,9 @@ def check(p, w):
     p.reload()
     p.wait_for_selector("#diff article")
     assert p.input_value("#doc") == "usage"
+
+    p.select_option("#doc", "crtc-unlocking")
+    p.wait_for_selector("#pages select")
+    assert p.locator("#pages option").count() > 0
+    p.fill("#q", "complaint with your bank")
+    assert p.input_value("#doc") == "bank-complaints"

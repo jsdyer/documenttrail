@@ -27,3 +27,23 @@ class Text(unittest.TestCase):
             self.assertEqual([i["date"] for i in v], ["0", "2", "3"])
         with self.assertRaises(ValueError):
             c.extract(b"<main>Error</main>", "HTML", "privacy")
+
+    def test_pdf_pages_and_byte_only_changes(self):
+        versions = []
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            c, "DATA", pathlib.Path(tmp)
+        ), patch.object(c, "pages", return_value=["Words " * 60, "", "Appendix"]):
+            for i, raw in enumerate([b"%PDF-first", b"%PDF-second", b"%PDF-second"]):
+                c.record(
+                    "guide",
+                    dict(kind="PDF"),
+                    versions,
+                    raw,
+                    "https://example.org/guide",
+                    str(i),
+                )
+            self.assertEqual(len(versions), 1)
+            v = versions[0]
+            self.assertEqual(v["empty_pages"], [2])
+            self.assertEqual(len(v["byte_changes"]), 1)
+            self.assertEqual(c.read(c.DATA / v["page_file"])["pages"][2], "Appendix")

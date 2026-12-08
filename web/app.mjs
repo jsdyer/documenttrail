@@ -25,7 +25,7 @@ async function start() {
       .filter(
         ([k, d]) =>
           d.versions.length &&
-          fold([d.name, d.publisher, d.kind].join(" ")).includes(
+          fold([k, d.name, d.publisher, d.kind].join(" ")).includes(
             fold($("q").value),
           ),
       )
@@ -63,6 +63,7 @@ async function start() {
     index = 0;
     for (const id of ["evidence", "diff", "summary", "basis"])
       $(id).replaceChildren();
+    $("pages").hidden=true;$("pages").replaceChildren();
     $("next").hidden = true;
     $("name").textContent =
       d?.name || "No matching documents. Try a shorter search.";
@@ -105,6 +106,8 @@ async function start() {
         " · ",
         link("Saved text (JSON)", "./data/" + v.file),
       );
+      if(v.byte_changes?.length)box.append(el("p",v.byte_changes.length+" changes to source bytes with unchanged extracted wording. Layout or metadata may have changed."));
+      if(v.empty_pages?.length)box.append(el("p","No extractable text on PDF pages "+v.empty_pages.join(", ")+". Check the original scan."));
       const h = el("details");
       h.append(
         el("summary", "Check saved text"),
@@ -115,6 +118,26 @@ async function start() {
     });
     const texts = await Promise.all(pair.map((v) => get("./data/" + v.file)));
     if (ticket !== serial) return;
+    if(pair.every(v=>v.page_file)){
+      const files=await Promise.all(pair.map(v=>get("./data/"+v.page_file)));
+      if(ticket!==serial)return;
+      const box=$("pages"),n=Math.max(...files.map(f=>f.pages.length));
+      box.hidden=false;
+      box.append(el("h3","Inspect PDF pages"));
+      const pick=el("select");pick.setAttribute("aria-label","PDF page");
+      for(let i=0;i<n;i++)pick.add(new Option("Page "+(i+1)+(files.length===2&&files[0].pages[i]!==files[1].pages[i]?" · changed":""),i));
+      const view=el("div",null,"grid");
+      function display(){
+        const i=+pick.value;
+        view.replaceChildren();
+        files.forEach((f,j)=>{
+          const article=el("article");
+          article.append(el("h3",stamp(pair[j].date)),el("p",f.pages[i]===undefined?"Page absent":f.pages[i]||"No extractable text. Check the original.", "passage"),link("Publisher PDF · page "+(i+1),pair[j].source.split("#")[0]+"#page="+(i+1)));
+          view.append(article);
+        });
+      }
+      pick.onchange=display;box.append(pick,view);display();
+    }
     if (pair.length === 1) {
       $("summary").textContent =
         d.versions.length === 1

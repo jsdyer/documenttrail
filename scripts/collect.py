@@ -18,7 +18,11 @@ def normalize(s):
     )
 
 
-def extract(b, kind, expect=""):
+def pages(b):
+    return [normalize(p.extract_text() or "") for p in PdfReader(io.BytesIO(b)).pages]
+
+
+def extract(b, kind, expect="", pdf=None):
     date = ""
     if kind == "HTML":
         soup = BeautifulSoup(b, "html.parser")
@@ -41,7 +45,7 @@ def extract(b, kind, expect=""):
     elif kind == "PDF":
         if not b.startswith(b"%PDF"):
             raise ValueError("Expected PDF")
-        body = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(b)).pages)
+        body = "\n".join(pdf if pdf is not None else pages(b))
         if expect not in body[:1500].lower():
             raise ValueError("Unexpected PDF heading")
     else:
@@ -53,11 +57,25 @@ def extract(b, kind, expect=""):
 
 
 def record(k, s, versions, b, url, observed, date="", commit=""):
-    body, modified = extract(b, s["kind"], s.get("expect", ""))
+    pdf = pages(b) if s["kind"] == "PDF" and b.startswith(b"%PDF") else None
+    body, modified = extract(b, s["kind"], s.get("expect", ""), pdf)
+    extra = {}
+    if pdf is not None:
+        page_file = f"pages/{k}/{sha(b)[:22]}.json"
+        save(DATA / page_file, dict(pages=pdf))
+        extra = dict(
+            page_file=page_file, empty_pages=[i + 1 for i, t in enumerate(pdf) if not t]
+        )
     h = sha(body)
     raw = sha(b)
     if versions and versions[-1]["text_sha256"] == h:
-        versions[-1]["last_seen"] = observed
+        previous = versions[-1]
+        if raw != previous.get("last_raw_sha256", previous["raw_sha256"]):
+            previous.setdefault("byte_changes", []).append(
+                dict(observed=observed, sha256=raw, source=url, **extra)
+            )
+        previous.update(extra)
+        previous["last_seen"] = observed
         versions[-1]["last_raw_sha256"] = raw
         if commit:
             versions[-1]["last_commit"] = commit
@@ -75,6 +93,7 @@ def record(k, s, versions, b, url, observed, date="", commit=""):
             date=date or observed,
             modified=modified,
             commit=commit,
+            **extra,
         )
     )
 
@@ -150,13 +169,31 @@ def collect(seed=None):
                 history(k, s, v, seed)
             else:
                 f = seed / ("doc-" + k) if seed else None
-                b = f.read_bytes() if f else get(s["url"])
+                final = s["url"]
+                if f:
+                    b = f.read_bytes()
+                else:
+                    import urllib.request
+
+                    req = urllib.request.Request(
+                        final,
+                        headers={
+                            "User-Agent": "CoolCode.ca public archive (+https://coolcode.ca/about/)"
+                        },
+                    )
+                    with urllib.request.urlopen(req, timeout=45) as response:
+                        final = response.geturl()
+                        if not final.startswith("https://"):
+                            raise ValueError("Unexpected redirect")
+                        b = response.read(55000001)
+                        if not b or len(b) > 55000000:
+                            raise ValueError("Unexpected document size")
                 record(
                     k,
                     s,
                     v,
                     b,
-                    s["url"],
+                    final,
                     (
                         datetime.fromtimestamp(
                             f.stat().st_mtime, timezone.utc
