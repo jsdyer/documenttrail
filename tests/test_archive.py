@@ -100,5 +100,8 @@ class Text(unittest.TestCase):
             )
             self.assertIn("403", s["documents"]["code"]["retry_note"])
             clock.now.return_value = at + c.timedelta(days=1)
-            c.collect()
+            # Check the simulated warning without emitting a live Actions annotation.
+            with patch("builtins.print") as log:
+                c.collect()
+            self.assertIn("::warning::", log.call_args.args[0])
             self.assertTrue(c.read(path)["errors"])
