@@ -48,7 +48,7 @@ async function start() {
           " · " +
           (d.error ? "Earlier copy retained. " : "") +
           "Last successful check " +
-          stamp(d.checked),
+          stamp(d.checked) + (d.retry_note ? " · " + d.retry_note : ""),
       );
     const pairs = v.map((x, i) => [x.date, stamp(x.date) + " · " + (i + 1)]);
     select("a", pairs, a || v[Math.max(0, n - 2)]?.date);

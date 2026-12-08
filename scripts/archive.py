@@ -57,11 +57,11 @@ def get(url, limit=55000000):
             time.sleep(2**n)
 
 
-def finish(status, errors):
+def finish(status, errors, *, confirmed=None):
     status["attempted"] = now()
     status["errors"] = errors
     if not errors:
-        status["checked_at"] = status["attempted"]
+        status["checked_at"] = confirmed or status["attempted"]
     save(DATA / "status.json", status)
     if errors:
         print("::warning::Earlier records retained", errors)

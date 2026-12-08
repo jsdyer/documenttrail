@@ -5,6 +5,9 @@ from bs4 import BeautifulSoup
 from pypdf import PdfReader
 from urllib.parse import urlencode
 import io, re, sys, unicodedata
+from datetime import timedelta
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
 
 sources = read(ROOT / "sources.json")
 repo = "ECCC-MSC/open-data"
@@ -158,8 +161,25 @@ def history(k, s, versions, seed):
         )
 
 
+def current_crtc_check(source, saved, error, at):
+    """A failed retry can use an actual reading from this same daily cycle."""
+    if not isinstance(error, HTTPError) or error.code != 403:
+        return False
+    if urlsplit(source.get("url", "")).hostname != "crtc.gc.ca":
+        return False
+    if not saved.get("versions") or not saved.get("checked") or saved.get("error"):
+        return False
+    if any(saved.get(key) != source.get(key) for key in ("url", "kind", "expect")):
+        return False
+    due = at.replace(hour=9, minute=41, second=0, microsecond=0)
+    if at < due:
+        due -= timedelta(days=1)
+    return due <= datetime.fromisoformat(saved["checked"]) <= at
+
+
 def collect(seed=None):
     result = read(DATA / "status.json", dict(documents={}))
+    prior_complete = result.get("checked_at")
     errors = []
     for k, s in sources.items():
         old = result["documents"].get(k, dict(versions=[]))
@@ -204,12 +224,25 @@ def collect(seed=None):
                 )
             old = dict(versions=v, checked=now())
         except Exception as e:
-            old["error"] = str(e)[:150]
-            errors.append(k + " · " + old["error"])
+            if current_crtc_check(s, old, e, datetime.now(timezone.utc)):
+                old["retry_note"] = (
+                    "The retry returned HTTP 403. The successful check above covers this daily collection."
+                )
+                print(k, old["retry_note"], old["checked"])
+            else:
+                old.pop("retry_note", None)
+                old["error"] = str(e)[:150]
+                errors.append(k + " · " + old["error"])
         result["documents"][k] = {**s, **old}
     if not any(x["versions"] for x in result["documents"].values()):
         raise ValueError("No usable documents")
-    finish(result, errors)
+    confirmed = None
+    if not errors and any(d.get("retry_note") for d in result["documents"].values()):
+        # Never let a blocked retry advance the time of the last complete direct pass.
+        confirmed = prior_complete or min(
+            d["checked"] for d in result["documents"].values()
+        )
+    finish(result, errors, confirmed=confirmed)
 
 
 if __name__ == "__main__":

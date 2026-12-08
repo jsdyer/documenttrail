@@ -16,6 +16,12 @@ Add a reviewed public document to sources.json. Provide a stable URL, publisher,
 
 The first ECCC import took up to nine commits per file. Later runs walk back to the last known commit. Archived Markdown is decoded as UTF-8 without BOM. Its source digest on initial import describes that UTF-8 representation. HTML and PDF hashes cover downloaded bytes. Store normalized text once per SHA-256 and keep ordered edition references, so A → B → A survives. Each version records when first observed and the latest confirmation. For live URLs an earlier link can now show newer content. Saved extracts are the reproducible evidence. HTML page dates are supplied separately when present. Checks with unchanged text update confirmation time without creating a textual edit. Missing history, changed headings or failed extraction retain prior evidence. Large unmatched blocks use whole-passage highlighting to bound memory.
 
+## Recovering a blocked source
+
+The CRTC sometimes returns HTTP 403 to GitHub. A separate check can run the same collector from a network that can read the public documents. Start from current main, run the normal online collection and review every error and changed edition. Test, commit the verified records and check the public deployment. The failed run stays in GitHub history.
+
+If a retry gets another CRTC 403, it can use a successful reading of that same source since the latest 09:41 UTC collection boundary. The page labels the blocked retry. The source check time, text history and last complete direct check keep their real dates. A previous cycle, different source, missing evidence or different error still requires review. Update the boundary in current_crtc_check and its tests if the schedule changes.
+
 ## Collection and publication
 
 The GitHub Actions schedule is `41 9 * * *` in UTC. Manual runs use the same writer lock. A push builds the saved archive offline. Pull requests cannot update the archive. The workflow checks out current main after acquiring the lock, validates the files, tests the site, then pushes the archive without force. A conflicting push fails safely and the recovery artifact preserves the attempted files. Review and merge only missing observations against the current archive. A skipped or delayed run cannot establish what happened during a gap.
