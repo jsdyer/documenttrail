@@ -17,3 +17,16 @@ def check(p, w):
     assert p.locator("#pages option").count() > 0
     p.fill("#q", "complaint with your bank")
     assert p.input_value("#doc") == "bank-complaints"
+
+    root = p.url.split("?")[0]
+    p.goto(root + "?doc=missing-document")
+    p.wait_for_selector("#link-warning")
+    assert p.input_value("#doc") == ""
+    assert not p.locator("#diff article").count()
+    p.select_option("#doc", "licence")
+    p.wait_for_selector("#diff article")
+    assert not p.is_visible("#link-warning")
+    p.goto(root + "?doc=licence&from=obsolete")
+    p.wait_for_selector("#link-warning")
+    assert "edition is unavailable" in p.inner_text("#link-warning")
+    assert p.input_value("#doc") == "licence"

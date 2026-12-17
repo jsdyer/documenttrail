@@ -3,6 +3,7 @@
 Choose two saved versions of a government document. See the exact wording added and removed, when we observed it and where it came from.
 
 <!-- coolcode:guide -->
+A warning names documents that could not be refreshed. Check the publisher link beside a saved edition. If an older shared link names a missing document or edition, the comparison explains what is available.
 Compare two editions of an Environment Canada guide. Search for CRA, NEXUS, passports, bank complaints or the Wireless Code. A first capture becomes comparable when the wording changes.
 <!-- /coolcode:guide -->
 

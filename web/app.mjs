@@ -20,7 +20,7 @@ async function start() {
   let serial = 0,
     full = false,
     index = 0;
-  function menu(id, a, b) {
+  function menu(id, a, b, unselected = false) {
     const items = Object.entries(docs)
       .filter(
         ([k, d]) =>
@@ -29,8 +29,10 @@ async function start() {
             fold($("q").value),
           ),
       )
-      .map(([k, d]) => [k, d.name + " · " + d.versions.length]);
+      .map(([k, d]) => [k, d.name + " · " + d.versions.length +
+        (d.error ? " · saved copy" : "")]);
     select("doc", items, id);
+    if (unselected) $("doc").selectedIndex = -1;
     dates(a, b);
   }
   function dates(a, b) {
@@ -148,13 +150,11 @@ async function start() {
     }
     const groups = compare(texts[0].text, texts[1].text),
       changes = groups.filter((g) => !g.same);
+    const count = (n, noun) => n + " " + noun + (n === 1 ? "" : "s");
     $("summary").textContent =
-      changes.length +
-      " changed passages · " +
-      changes.reduce((n, g) => n + g.before, 0) +
-      " lines removed · " +
-      changes.reduce((n, g) => n + g.after, 0) +
-      " lines added";
+      count(changes.length, "changed passage") + " · " +
+      count(changes.reduce((n, g) => n + g.before, 0), "line") + " removed · " +
+      count(changes.reduce((n, g) => n + g.after, 0), "line") + " added";
     $("next").hidden = !changes.length;
     let n = 0;
     for (const g of groups) {
@@ -187,9 +187,13 @@ async function start() {
     n.focus();
     n.scrollIntoView();
   };
-  $("q").oninput = () => menu($("doc").value);
-  $("doc").onchange = () => dates();
-  for (const k of ["a", "b"]) $(k).onchange = () => draw().catch(fail);
+  const warning = $("link-warning");
+  $("q").oninput = () => { warning.hidden = true; menu($("doc").value); };
+  $("doc").onchange = () => { warning.hidden = true; dates(); };
+  for (const k of ["a", "b"]) $(k).onchange = () => {
+    warning.hidden = true;
+    draw().catch(fail);
+  };
   function label() {
     $("context").setAttribute("aria-pressed", full);
     $("context").textContent = full
@@ -203,6 +207,21 @@ async function start() {
   };
   full = p.get("context") === "all";
   label();
-  menu(p.get("doc") || "licence", p.get("from"), p.get("to"));
+  const requested = p.get("doc") || "licence";
+  const available = Object.hasOwn(docs, requested) && docs[requested].versions.length;
+  if (!available) {
+    // Do not silently substitute a different document for a stale shared URL.
+    menu("", null, null, true);
+    warning.textContent = "The linked document has no saved edition here. Choose another document.";
+    warning.hidden = false;
+  } else {
+    const datesInLink = [p.get("from"), p.get("to")].filter(Boolean);
+    const missing = datesInLink.some(date => !docs[requested].versions.some(v => v.date === date));
+    if (missing) {
+      warning.textContent = "A linked edition is unavailable. Showing the latest saved selection for this document.";
+      warning.hidden = false;
+    }
+    menu(requested, missing ? null : p.get("from"), missing ? null : p.get("to"));
+  }
 }
 start().catch(fail);

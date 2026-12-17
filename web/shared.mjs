@@ -39,9 +39,12 @@ export function fail(e) {
 }
 export function status(d) {
   $("notice").hidden = !d.errors?.length;
-  if (d.errors?.length)
-    $("notice").textContent =
-      "Some checks were incomplete. Earlier records remain available. See the collection status for details.";
+  if (d.errors?.length) {
+    const names = Object.values(d.documents || {}).filter(doc => doc.error).map(doc => doc.name);
+    $("notice").textContent = names.length
+      ? "Could not refresh " + names.join(", ") + ". Saved editions remain available. Check the publisher for newer wording."
+      : "Some checks were incomplete. Earlier records remain available. See the collection status for details.";
+  }
   if ($("checked"))
     $("checked").textContent = "Last check attempted " + stamp(d.attempted);
 }
