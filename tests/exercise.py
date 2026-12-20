@@ -8,6 +8,13 @@ def check(p, w):
     assert "privacy" in p.inner_text("#name").lower()
     p.select_option("#doc", "usage")
     p.wait_for_selector("#diff article")
+    p.click("#span")
+    p.wait_for_selector("#changes")
+    assert p.eval_on_selector("#a", "s=>s.selectedIndex===0")
+    p.click("#next")
+    assert p.input_value("#jump") == "1"
+    p.click("#previous")
+    assert int(p.input_value("#jump")) == p.locator("#diff article").count()
     p.reload()
     p.wait_for_selector("#diff article")
     assert p.input_value("#doc") == "usage"

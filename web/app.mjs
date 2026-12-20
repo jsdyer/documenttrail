@@ -19,18 +19,20 @@ async function start() {
   status(s);
   let serial = 0,
     full = false,
+    multi = false,
     index = 0;
   function menu(id, a, b, unselected = false) {
     const items = Object.entries(docs)
       .filter(
         ([k, d]) =>
-          d.versions.length &&
+          d.versions.length >= (multi ? 2 : 1) &&
           fold([k, d.name, d.publisher, d.kind].join(" ")).includes(
             fold($("q").value),
           ),
       )
       .map(([k, d]) => [k, d.name + " · " + d.versions.length +
         (d.error ? " · saved copy" : "")]);
+    $("matches").textContent = items.length + (items.length === 1 ? " document" : " documents");
     select("doc", items, id);
     if (unselected) $("doc").selectedIndex = -1;
     dates(a, b);
@@ -42,7 +44,7 @@ async function start() {
     $("about").replaceChildren();
     if (d)
       $("about").append(
-        link(d.name + " ↗", d.url),
+        link(d.name, d.url),
         " · " +
           d.publisher +
           " · " +
@@ -56,9 +58,10 @@ async function start() {
     select("a", pairs, a || v[Math.max(0, n - 2)]?.date);
     select("b", pairs, b || v.at(-1)?.date);
     for (const k of ["a", "b", "context"]) $(k).disabled = n < 2;
+    $("span").disabled = n < 2;
     draw().catch(fail);
   }
-  async function draw() {
+  async function draw(restore = 0) {
     const ticket = ++serial,
       k = $("doc").value,
       d = docs[k];
@@ -66,10 +69,15 @@ async function start() {
     for (const id of ["evidence", "diff", "summary", "basis"])
       $(id).replaceChildren();
     $("pages").hidden=true;$("pages").replaceChildren();
-    $("next").hidden = true;
+    $("changes").hidden = $("share").hidden = true;
+    $("jump").replaceChildren();
     $("name").textContent =
       d?.name || "No matching documents. Try a shorter search.";
-    if (!d) return;
+    if (!d) {
+      if ($("doc").options.length) return;
+      state({});
+      return;
+    }
     const [l, r] = ["a", "b"].map((id) => d.versions[$(id).selectedIndex]);
     state({ doc: k, from: l.date, to: r.date, context: full ? "all" : "" });
     $("basis").textContent = d.path
@@ -79,6 +87,7 @@ async function start() {
       $("summary").textContent = "Choose an earlier date on the left.";
       return;
     }
+    $("share").hidden = false;
     const pair = l !== r ? [l, r] : [l];
     pair.forEach((v, i) => {
       const box = el("div", null, "panel");
@@ -155,7 +164,11 @@ async function start() {
       count(changes.length, "changed passage") + " · " +
       count(changes.reduce((n, g) => n + g.before, 0), "line") + " removed · " +
       count(changes.reduce((n, g) => n + g.after, 0), "line") + " added";
-    $("next").hidden = !changes.length;
+    $("changes").hidden = !changes.length;
+    if (changes.length) {
+      $("jump").add(new Option(changes.length + (changes.length === 1 ? " change" : " changes"), ""));
+      $("jump").options[0].disabled = true;
+    }
     let n = 0;
     for (const g of groups) {
       if (g.same) {
@@ -165,6 +178,7 @@ async function start() {
       const box = el("article", null, "panel");
       box.tabIndex = -1;
       box.append(el("h3", "Change " + ++n));
+      $("jump").add(new Option("Change " + n + " of " + changes.length, n));
       for (const [side, op, label] of [
         ["before", "-", "− Earlier"],
         ["after", "+", "＋ Later"],
@@ -180,14 +194,35 @@ async function start() {
       }
       $("diff").append(box);
     }
+    if (restore) go(restore);
   }
-  $("next").onclick = () => {
-    const a = $("diff").querySelectorAll("article"),
-      n = a[index++ % a.length];
-    n.focus();
-    n.scrollIntoView();
-  };
+  function go(i) {
+    const passages = $("diff").querySelectorAll("article");
+    const passage = passages[i - 1];
+    if (!passage) return;
+    index = i;
+    $("jump").value = String(index);
+    for (const item of passages) item.classList.toggle("selected", item === passage);
+    passage.focus({ preventScroll: true });
+    passage.scrollIntoView({ block: "start" });
+  }
+  const total = () => $("jump").options.length - 1;
+  $("next").onclick = () => go(index === total() ? 1 : index + 1);
+  $("previous").onclick = () => go(index <= 1 ? total() : index - 1);
+  $("jump").onchange = () => go(Number($("jump").value));
   const warning = $("link-warning");
+  $("multi").onclick = () => {
+    multi = !multi;
+    $("multi").setAttribute("aria-pressed", multi);
+    warning.hidden = true;
+    menu($("doc").value, $("a").value, $("b").value);
+  };
+  $("span").onclick = () => {
+    warning.hidden = true;
+    $("a").selectedIndex = 0;
+    $("b").selectedIndex = $("b").options.length - 1;
+    draw().catch(fail);
+  };
   $("q").oninput = () => { warning.hidden = true; menu($("doc").value); };
   $("doc").onchange = () => { warning.hidden = true; dates(); };
   for (const k of ["a", "b"]) $(k).onchange = () => {
@@ -203,7 +238,7 @@ async function start() {
   $("context").onclick = () => {
     full = !full;
     label();
-    draw().catch(fail);
+    draw(index).catch(fail);
   };
   full = p.get("context") === "all";
   label();

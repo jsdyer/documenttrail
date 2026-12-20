@@ -320,3 +320,75 @@ del {
 #evidence p {
   margin: 0.25rem 0;
 }
+
+/* Marginalia and proof marks */
+@media screen {
+  :root { --ink:#143a56; --gold:#9ce5cc; --paper:#eff4f6 }
+  body { background-image:radial-gradient(#d3e0e7 .7px, transparent .9px); background-size:14px 14px }
+  .mast { background:#133750; font-size:.9rem; padding:.72rem 0 }
+  .intro { display:grid; grid-template-columns:minmax(0, 1fr) 32%; gap:4%; align-items:center; padding:1.25rem 0 }
+  .eyebrow { color:#355b72 }
+  h1 { font:700 clamp(2.7rem,5.8vw,5.1rem)/1.04 Georgia,serif; letter-spacing:-.058em }
+  h1 i { color:#00604e; text-decoration:underline .05em; text-decoration-color:#259379; text-underline-offset:.08em }
+  .lead { max-width:61ch; line-height:1.44 }
+  .proof { width:100%; filter:drop-shadow(0 5px 3px #10334b16) }
+  #notice { background:#fff6db; border-left:4px solid #a96004; margin-bottom:.8rem; padding:0 1rem; color:#633a08; line-height:1.35; font-size:.94rem }
+  #notice details { margin:0 }
+  #notice details[open] { padding-bottom:.8rem }
+  #notice ul { columns:2 21rem; padding-left:1rem }
+  #notice li { break-inside:avoid }
+  #link-warning { padding:.7rem; background:#fff0ec; border-left:4px solid #942928 }
+  .panel,.dark { border-radius:4px }
+  .panel { border-color:#b9cbd3; box-shadow:0 3px 0 #153e5d0f }
+  .row > label { min-width:0 }
+  #choose { border-top:4px solid var(--ink); scroll-margin-top:6rem }
+  #choose label { color:var(--ink) }
+  #choose input,#choose select { border-radius:4px; font-size:1rem; background-color:#fbfcfd }
+  #about { padding-bottom:.9rem; border-bottom:1px solid #dae2e6; font-size:.94rem; max-width:none }
+  .tools { display:flex; align-items:center; gap:.8rem; margin-bottom:.7rem }
+  #matches { font:600 .84rem/1.4 monospace; color:#315269 }
+  #multi { padding:.43rem .65rem; font-size:.915rem }
+  #multi::before { content:""; display:inline-block; box-sizing:border-box; width:1em; height:1em; margin-right:.5em; vertical-align:-.13em; border:1.5px solid currentColor; border-radius:3px }
+  #multi[aria-pressed="true"]::before { background:#00604e; box-shadow:inset 0 0 0 2px white }
+  #context { background:#153e5d; color:white }
+  #context[aria-pressed="true"] { background:#086655 }
+  #context:hover { box-shadow:inset 0 0 0 3px #87c9be }
+  #choose button { min-height:44px }
+  #choose .row:last-child label:nth-child(1) select { border-left:5px solid #ad403b }
+  #choose .row:last-child label:nth-child(2) select { border-left:5px solid #00845d }
+  .dark h2 { font:600 clamp(1.35rem,2.4vw,2rem)/1.17 Georgia,serif; margin:.25em 0 }
+  #evidence .panel { width:100% }
+  #evidence .panel + .panel { border-left:4px solid #00845d }
+  #evidence .panel:has(+ .panel) { border-left:4px solid #ad403b }
+  #evidence details { margin:0 }
+  #changes { display:flex; gap:.45rem; align-items:center; position:sticky; top:0; z-index:2; padding:.55rem; background:#143a56; color:white; box-shadow:0 2px 5px #153e5d28; margin:.6rem 0 }
+  #changes select { width:auto; flex:1; min-width:0; margin:0; font-weight:600 }
+  #changes a { color:white; padding:0 .4rem }
+  #diff article { scroll-margin-top:5rem }
+  #diff article.selected { background:#fffdf5; border-color:var(--ink) }
+  #diff .passage { font:1.125rem/1.63 Georgia,serif; max-width:86ch }
+  #diff .before .tag { color:#922923 }
+  #diff .after .tag { color:#00604e }
+  #diff .tag { margin-bottom:.5em }
+  @media (max-width:760px) {
+    .intro { grid-template-columns:100%; padding:.9rem 0 .5rem; position:relative }
+    h1 { font-size:clamp(1.85rem,7.5vw,3.1rem); width:72% }
+    .proof { position:absolute; width:26%; right:0; top:.55rem; max-width:8rem }
+    .eyebrow { font-size:clamp(.6rem,2.45vw,.8rem); letter-spacing:.035em; max-width:74% }
+    .lead { font-size:1rem; padding-top:.35rem }
+    #changes { font-size:.9rem; padding:.4rem; gap:.25rem }
+    #changes button { min-height:44px; padding:.45rem }
+    #changes select { padding:.25rem; font-size:1rem }
+    #changes a { display:none }
+    .row button { flex:1 1 auto; font-size:.91rem }
+    #multi { font-size:.86rem }
+  }
+  @media (max-width:410px) {
+    #changes { flex-wrap:wrap }
+    #changes select { order:-1; flex-basis:100% }
+    #changes button { flex:1 }
+    #diff article { scroll-margin-top:7.5rem }
+  }
+  @media (max-height:410px) { #changes { position:static } }
+}
+@media print { .proof,#changes { display:none } }

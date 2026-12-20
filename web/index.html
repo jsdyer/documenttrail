@@ -5,14 +5,60 @@
 <link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./style.css">
 <script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to the tool</a>
-<header class="mast"><div class="wrap"><a href="/">CoolCode.ca</a> / <a href="./">{{TITLE}}</a><a class="right" href="{{SOURCE_URL}}">Source code ↗</a></div></header>
-<main id="main" class="wrap"><div class="intro"><div class="eyebrow">Public records  /  Wording over time</div><h1>Document Trail</h1><p class="lead">{{DESCRIPTION}}</p>{{COMMITMENTS}}</div>
+<header class="mast"><div class="wrap"><a href="/">CoolCode.ca</a> / <a href="./">{{TITLE}}</a><a class="right" href="{{SOURCE_URL}}">Source code</a></div></header>
+<main id="main" class="wrap"><div class="intro">
+  <div class="title-block">
+    <div class="eyebrow">Public records &nbsp; / &nbsp; Revision archive</div>
+    <h1>Document <i>Trail</i></h1>
+    <p class="lead">{{DESCRIPTION}}</p>{{COMMITMENTS}}
+  </div>
+  <svg class="proof" aria-hidden="true" viewBox="0 0 385 226" fill="none">
+    <g transform="rotate(-9 180 110)">
+      <path d="M32 40H280V211H32Z" fill="#bed2df" stroke="#134762"/>
+      <path d="M32 34H290V205H32Z" fill="#fffef9" stroke="#134762" stroke-width="1.5"/>
+      <path d="M51 59H136M51 80H234M51 95H234M51 110H234M51 125H234M51 140H234M51 155H234M51 170H234M51 185H234" stroke="#99aeb9" stroke-width="3"/>
+      <path d="M51 59H136" stroke="#153e5d" stroke-width="7"/>
+    </g>
+    <g transform="rotate(5 215 112)">
+      <path d="M86 28H302L338 64V208H86Z" fill="#092c43" opacity=".16"/>
+      <path d="M81 22H297L333 58V202H81Z" fill="#fffdf5" stroke="#153e5d" stroke-width="1.5"/>
+      <path d="M297 22V58H333" fill="#d4e1e7" stroke="#153e5d" stroke-width="1.5"/>
+      <path d="M116 22V202" stroke="#dda390"/>
+      <path d="M132 47H231" stroke="#153e5d" stroke-width="8"/>
+      <path d="M132 66H278 M132 169H286 M132 182H201" stroke="#96adb8" stroke-width="4"/>
+      <path d="M126 82H238V111H126Z" fill="#ffe1de"/>
+      <path d="M126 120H222V149H126Z" fill="#c6f2df"/>
+      <g font-family="Georgia,serif" font-size="26" font-style="italic" fill="#153e5d">
+        <text x="131" y="104">removed</text><text x="131" y="143">added</text>
+      </g>
+      <path d="M96 95H106M126 99L232 93" stroke="#bb3b39" stroke-width="3"/>
+      <path d="M95 135H107M101 129V141M128 148Q167 145 213 148" stroke="#00775c" stroke-width="3"/>
+    </g>
+    <g transform="translate(250 118) rotate(38)" stroke="#153e5d" stroke-linejoin="round" stroke-width="1.5">
+      <path d="M-9 0V-124Q0 -132 9 -124V0L0 26Z" fill="#ef735a"/>
+      <path d="M-9 -106H9V-115H-9Z" fill="#ffc66b"/>
+      <path d="M-9 0L0 26L9 0Z" fill="#ffedc2"/><path d="M-3 17L0 26L3 17Z" fill="#153e5d"/>
+      <path d="M-3 -105V0M4 0V-105"/>
+    </g>
+  </svg>
+</div>
 <noscript>Enable JavaScript for the explorer. <a href="./data/status.json">Download the archive index</a>.</noscript>
 <p id="link-warning" role="status" hidden></p>
-<p id="notice" role="status">Opening saved records…</p>
-<section class="panel"><div class="row"><label>Find a document<input type="search" id="q" placeholder="Try privacy, licence or CRTC"></label><label style="flex-grow:2">Document and saved editions<select id="doc"></select></label></div><p id="about"></p><div class="row"><label>Earlier edition<select id="a"></select></label><label>Later edition<select id="b"></select></label><button id="context" aria-pressed="false">Show unchanged text</button></div></section>
+<div id="notice" role="status">Opening saved records…</div>
+<section id="choose" class="panel" aria-label="Choose a document">
+  <div class="tools"><button id="multi" aria-pressed="false">Two or more editions</button>
+    <span id="matches" role="status"></span></div>
+  <div class="row"><label>Find a document<input type="search" id="q" placeholder="Try privacy, licence or CRTC"></label><label style="flex-grow:2">Document and saved editions<select id="doc"></select></label></div><p id="about"></p><div class="row"><label>Earlier edition<select id="a"></select></label><label>Later edition<select id="b"></select></label><button id="span">First to latest</button><button id="context" aria-pressed="false">Show unchanged text</button></div></section>
 <section class="dark space"><div class="tag" id="basis"></div><h2 id="name"></h2><div id="summary" role="status"></div></section>
-<div class="grid space" id="evidence"></div><p><a id="share">Link to this comparison</a> · <button id="next">Next change ↓</button></p>
-<section id="pages" hidden class="panel"></section><section id="diff" aria-label="Document comparison"></section>
+<div class="grid space" id="evidence"></div><p><a id="share">Link to this comparison</a></p>
+<section id="pages" hidden class="panel"></section><div class="reader">
+  <nav id="changes" aria-label="Changed passages" hidden>
+    <button id="previous" aria-label="Previous change">↑ Previous</button>
+    <select id="jump" aria-label="Jump to a change"></select>
+    <button id="next" aria-label="Next change">Next ↓</button>
+    <a href="#choose">Editions ↑</a>
+  </nav>
+  <section id="diff" aria-label="Document comparison"></section>
+</div>
 <h2>How to read this comparison</h2><p>PDF page comparisons use the same page number in both copies. A shifted paragraph can appear on a different page. Scans without extractable text need manual review. A file can change without any change to the extracted wording. Red strike-through marks removed text. Green underlining marks additions. Each block shows the earlier passage first. Unchanged passages can be shown for context. A move can appear as a removal and an addition.</p><p>For Environment Canada’s source files, dates come from the publisher’s Git commits. We started with up to nine recent commits per file and follow later revisions. For web pages and PDFs, dates mark the first check that saw this text. An edit could have happened between checks. One saved version means there is no comparison yet.</p><p>We compare extracted text, normalize spacing and omit blank lines. HTML navigation and forms are largely excluded. Markdown includes formatting and link targets. PDF reading order and line wrapping can vary. Layout, images and some link changes may be missed. Check the original before relying on a difference.</p><p>Sources include Environment and Climate Change Canada, Statistics Canada, the CRTC and Canada.ca. Crown copyright and third-party rights remain with the respective owners. These independent extracts are unofficial. See <a href="https://www.canada.ca/en/transparency/terms.html">Canada.ca terms</a> and the source linked with each document.</p><p id="checked"></p>
 <footer><p><a href="/warningreplay/">Replay the weather bulletins these guides describe</a> · <a href="/crtcfile/">Follow a CRTC file</a> · <a href="/datadrawer/">Data Drawer</a></p><p>By Jeffrey Dyer · <a href="./data/status.json">Collection status and data</a> · <a href="https://github.com/jsdyer/documenttrail#readme">Method and code</a> · {{ISSUE_LINK}}</p><p>Search and comparison run in your browser. Opening a source visits the publisher. Shared links include your selection.</p></footer></main></body></html>

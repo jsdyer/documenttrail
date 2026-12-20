@@ -41,9 +41,14 @@ export function status(d) {
   $("notice").hidden = !d.errors?.length;
   if (d.errors?.length) {
     const names = Object.values(d.documents || {}).filter(doc => doc.error).map(doc => doc.name);
-    $("notice").textContent = names.length
-      ? "Could not refresh " + names.join(", ") + ". Saved editions remain available. Check the publisher for newer wording."
-      : "Some checks were incomplete. Earlier records remain available. See the collection status for details.";
+    const attempts = el("details");
+    attempts.append(el("summary", d.errors.length + " incomplete source " +
+      (d.errors.length === 1 ? "check" : "checks") + " · Saved editions remain available"));
+    attempts.append(el("p", "Check the publisher for newer wording."));
+    const list = el("ul");
+    for (const name of names) list.append(el("li", name));
+    attempts.append(list, link("Collection status", "./data/status.json"));
+    $("notice").replaceChildren(attempts);
   }
   if ($("checked"))
     $("checked").textContent = "Last check attempted " + stamp(d.attempted);

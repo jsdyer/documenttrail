@@ -7,6 +7,12 @@ A warning names documents that could not be refreshed. Check the publisher link 
 Compare two editions of an Environment Canada guide. Search for CRA, NEXUS, passports, bank complaints or the Wireless Code. A first capture becomes comparable when the wording changes.
 <!-- /coolcode:guide -->
 
+Use **Two or more editions** to show only documents that can be compared.
+**First to latest** selects the whole saved interval. The change navigator
+wraps in either direction and retains your passage when you toggle context.
+Links continue to include the document, dates and context. The search filter
+and current reading position stay local to the tab.
+
 By Jeffrey Dyer. Free access without an account. The public interface reads saved files. Searches stay in the browser. Shared URLs can contain the selection.
 
 ## Expand or customize
