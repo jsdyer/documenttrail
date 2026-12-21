@@ -83,6 +83,10 @@ async function start() {
     $("basis").textContent = d.path
       ? "Publisher commit dates"
       : "First observed by CoolCode";
+    if (d.legacy_path && l.source.endsWith("/" + d.legacy_path) &&
+        r.source.endsWith("/" + d.path)) {
+      $("basis").textContent += " · ECCC switched from Markdown to HTML. Some differences reflect formatting and links.";
+    }
     if (l.date > r.date) {
       $("summary").textContent = "Choose an earlier date on the left.";
       return;

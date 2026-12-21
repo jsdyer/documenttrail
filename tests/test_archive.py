@@ -105,3 +105,69 @@ class Text(unittest.TestCase):
                 c.collect()
             self.assertIn("::warning::", log.call_args.args[0])
             self.assertTrue(c.read(path)["errors"])
+
+    def test_eccc_transition_retains_markdown_then_tracks_html_commits(self):
+        s = c.sources["licence"]
+
+        def entry(commit, date):
+            return dict(sha=commit, commit=dict(committer=dict(date=date)))
+
+        history = [
+            entry("next", "2026-12-21T00:00:00Z"),
+            entry(c.ECCC_HTML_START, "2026-12-15T18:05:12Z"),
+            entry("preview", "2026-11-01T00:00:00Z"),
+        ]
+        old = dict(
+            date="2026-08-25T15:54:58Z", text_sha256="prior", commit="old",
+            source=f"https://raw.githubusercontent.com/{c.repo}/old/{s['legacy_path']}",
+        )
+
+        def fetch(url):
+            if url.startswith("https://api.github.com/"):
+                return c.dump(history).encode()
+            self.assertTrue(url.endswith("/" + s["path"]))
+            text = "Updated" if "/next/" in url else "Initial"
+            return (
+                f'<link rel="canonical" href="{s["url"]}"><main><p>Outside</p>'
+                f'<article class="md-content__inner"><h1>{s["expect"]}'
+                f'<a class="headerlink">Heading link</a></h1><p>{text * 40}</p>'
+                '</article></main>'
+            ).encode()
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            c, "DATA", pathlib.Path(tmp)
+        ), patch.object(c, "get", side_effect=fetch) as download:
+            versions = [old.copy()]
+            c.history("licence", s, versions, None)
+            self.assertEqual(versions[0], old)
+            self.assertEqual(
+                [v["commit"] for v in versions], ["old", c.ECCC_HTML_START, "next"]
+            )
+            self.assertEqual(
+                c.read(c.DATA / versions[-1]["file"])["text"],
+                s["expect"] + "\n" + "Updated" * 40,
+            )
+            download.reset_mock()
+            c.history("licence", s, versions, None)
+            self.assertEqual(download.call_count, 1)
+            self.assertEqual(len(versions), 3)
+
+            history.pop(0)
+            with self.assertRaisesRegex(ValueError, "Previous commit missing"):
+                c.history("licence", s, versions, None)
+            history.pop(0)
+            with self.assertRaisesRegex(ValueError, "Previous commit missing"):
+                c.history("licence", s, [old.copy()], None)
+
+    def test_eccc_rejects_wrong_canonical_heading_or_truncated_article(self):
+        page = (
+            '<link rel="canonical" href="https://example.org/"><main>'
+            '<article class="md-content__inner"><h1>Licence</h1>'
+            f'<p>{"Body" * 50}</p></article></main>'
+        )
+        for bad in ("example.org", "Licence", "</article>", "md-content__inner"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                c.extract(
+                    page.replace(bad, "wrong").encode(), "HTML", "licence",
+                    canonical="https://example.org/",
+                )

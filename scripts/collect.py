@@ -11,6 +11,9 @@ from urllib.parse import urlsplit
 
 sources = read(ROOT / "sources.json")
 repo = "ECCC-MSC/open-data"
+# Last English build shipped with MSC Open Data 3.0.0. The old Markdown
+# history and the new HTML history have different paths and commit IDs.
+ECCC_HTML_START = "b8d99f7d122fdf3f128f013b1ae91d4d2abb355e"
 
 
 def normalize(s):
@@ -25,11 +28,20 @@ def pages(b):
     return [normalize(p.extract_text() or "") for p in PdfReader(io.BytesIO(b)).pages]
 
 
-def extract(b, kind, expect="", pdf=None):
+def extract(b, kind, expect="", pdf=None, *, canonical=None):
     date = ""
     if kind == "HTML":
         soup = BeautifulSoup(b, "html.parser")
-        node = soup.select_one("main")
+        if canonical:
+            link = soup.select_one('link[rel="canonical"]')
+            if not link or link.get("href") != canonical or b"</article>" not in b:
+                raise ValueError("Wrong or incomplete ECCC page")
+            node = soup.select_one("main article.md-content__inner")
+            if node:
+                for anchor in node.select("a.headerlink"):
+                    anchor.decompose()
+        else:
+            node = soup.select_one("main")
         if not node or not node.h1 or expect not in normalize(node.h1.text).lower():
             raise ValueError("Unexpected document heading")
         t = soup.select_one('#wb-dtmd time, [property="dateModified"]')
@@ -61,7 +73,10 @@ def extract(b, kind, expect="", pdf=None):
 
 def record(k, s, versions, b, url, observed, date="", commit=""):
     pdf = pages(b) if s["kind"] == "PDF" and b.startswith(b"%PDF") else None
-    body, modified = extract(b, s["kind"], s.get("expect", ""), pdf)
+    body, modified = extract(
+        b, s["kind"], s.get("expect", ""), pdf,
+        canonical=s.get("url") if s.get("path") else None,
+    )
     extra = {}
     if pdf is not None:
         page_file = f"pages/{k}/{sha(b)[:22]}.json"
@@ -123,6 +138,14 @@ def history(k, s, versions, seed):
             raise ValueError("No saved editions")
         return
     last = versions[-1].get("last_commit", versions[-1]["commit"]) if versions else None
+    # Cross the reviewed change of format only once. Never treat an arbitrary
+    # missing commit as a reset, or import pre-release builds as public edits.
+    migration = bool(s.get("legacy_path")) and (
+        not versions or versions[-1]["source"] ==
+        f"https://raw.githubusercontent.com/{repo}/{last}/{s['legacy_path']}"
+    )
+    if migration:
+        last = ECCC_HTML_START
     changes = []
     for page in range(1, 11):
         url = (
@@ -136,6 +159,8 @@ def history(k, s, versions, seed):
             raise ValueError("Document history missing")
         for row in entries:
             if row["sha"] == last:
+                if migration:
+                    changes.append(row)
                 break
             changes.append(row)
         else:

@@ -1,59 +1,75 @@
 {
   "licence": {
     "name": "Weather data licence",
-    "kind": "Markdown",
+    "kind": "HTML",
     "publisher": "Environment and Climate Change Canada",
-    "path": "docs/licence/readme_en.md",
-    "url": "https://eccc-msc.github.io/open-data/licence/readme_en/"
+    "path": "en/licence/index.html",
+    "url": "https://eccc-msc.github.io/open-data/en/licence/",
+    "legacy_path": "docs/licence/readme_en.md",
+    "expect": "canada data services end-use licence"
   },
   "usage": {
     "name": "Weather data usage policy",
-    "kind": "Markdown",
+    "kind": "HTML",
     "publisher": "Environment and Climate Change Canada",
-    "path": "docs/usage-policy/readme_en.md",
-    "url": "https://eccc-msc.github.io/open-data/usage-policy/readme_en/"
+    "path": "en/usage-policy/index.html",
+    "url": "https://eccc-msc.github.io/open-data/en/usage-policy/",
+    "legacy_path": "docs/usage-policy/readme_en.md",
+    "expect": "msc open data services usage policy"
   },
   "warnings": {
     "name": "Weather warning products",
-    "kind": "Markdown",
+    "kind": "HTML",
     "publisher": "Environment and Climate Change Canada",
-    "path": "docs/msc-data/alerts/readme_alerts_en.md",
-    "url": "https://eccc-msc.github.io/open-data/msc-data/alerts/readme_alerts_en/"
+    "path": "en/msc-data/alerts/readme_alerts/index.html",
+    "url": "https://eccc-msc.github.io/open-data/en/msc-data/alerts/readme_alerts/",
+    "legacy_path": "docs/msc-data/alerts/readme_alerts_en.md",
+    "expect": "weather warning data and products"
   },
   "warning-xml": {
     "name": "Warning XML files",
-    "kind": "Markdown",
+    "kind": "HTML",
     "publisher": "Environment and Climate Change Canada",
-    "path": "docs/msc-data/alerts/readme_alerts-datamart_en.md",
-    "url": "https://eccc-msc.github.io/open-data/msc-data/alerts/readme_alerts-datamart_en/"
+    "path": "en/msc-data/alerts/readme_alerts-datamart/index.html",
+    "url": "https://eccc-msc.github.io/open-data/en/msc-data/alerts/readme_alerts-datamart/",
+    "legacy_path": "docs/msc-data/alerts/readme_alerts-datamart_en.md",
+    "expect": "weather warning xml data"
   },
   "warning-map": {
     "name": "Warning map services",
-    "kind": "Markdown",
+    "kind": "HTML",
     "publisher": "Environment and Climate Change Canada",
-    "path": "docs/msc-data/alerts/readme_alerts-geomet_en.md",
-    "url": "https://eccc-msc.github.io/open-data/msc-data/alerts/readme_alerts-geomet_en/"
+    "path": "en/msc-data/alerts/readme_alerts-geomet/index.html",
+    "url": "https://eccc-msc.github.io/open-data/en/msc-data/alerts/readme_alerts-geomet/",
+    "legacy_path": "docs/msc-data/alerts/readme_alerts-geomet_en.md",
+    "expect": "weather alerts data available on msc geomet"
   },
   "faq": {
     "name": "Weather data FAQ",
-    "kind": "Markdown",
+    "kind": "HTML",
     "publisher": "Environment and Climate Change Canada",
-    "path": "docs/faq/readme_en.md",
-    "url": "https://eccc-msc.github.io/open-data/faq/readme_en/"
+    "path": "en/faq/index.html",
+    "url": "https://eccc-msc.github.io/open-data/en/faq/",
+    "legacy_path": "docs/faq/readme_en.md",
+    "expect": "msc open data faq"
   },
   "datamart": {
     "name": "MSC Datamart",
-    "kind": "Markdown",
+    "kind": "HTML",
     "publisher": "Environment and Climate Change Canada",
-    "path": "docs/msc-datamart/readme_en.md",
-    "url": "https://eccc-msc.github.io/open-data/msc-datamart/readme_en/"
+    "path": "en/msc-datamart/index.html",
+    "url": "https://eccc-msc.github.io/open-data/en/msc-datamart/",
+    "legacy_path": "docs/msc-datamart/readme_en.md",
+    "expect": "msc datamart"
   },
   "geomet": {
     "name": "MSC GeoMet",
-    "kind": "Markdown",
+    "kind": "HTML",
     "publisher": "Environment and Climate Change Canada",
-    "path": "docs/msc-geomet/readme_en.md",
-    "url": "https://eccc-msc.github.io/open-data/msc-geomet/readme_en/"
+    "path": "en/msc-geomet/index.html",
+    "url": "https://eccc-msc.github.io/open-data/en/msc-geomet/",
+    "legacy_path": "docs/msc-geomet/readme_en.md",
+    "expect": "msc geomet"
   },
   "privacy": {
     "name": "Canada.ca privacy notice",

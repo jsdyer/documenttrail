@@ -1,4 +1,5 @@
-ready = "#diff article ins"
+# A revision can contain only deletions, including removed Markdown syntax.
+ready = "#diff article :is(ins, del)"
 
 
 def check(p, w):
