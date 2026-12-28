@@ -29,6 +29,8 @@ The first ECCC import took up to nine commits per file. Later runs walk back to 
 
 The CRTC sometimes returns HTTP 403 to GitHub. A separate check can run the same collector from a network that can read the public documents. Start from current main, run the normal online collection and review every error and changed edition. Test, commit the verified records and check the public deployment. The failed run stays in GitHub history.
 
+To retry only failed CRTC documents on a connection where the publisher permits access, run `python scripts/collect.py --retry-crtc` from the current checkout with the same dependencies. It uses the configured publisher links and extraction checks. A mismatch in the source definitions requires a full collection first. Review the status and edition changes, run the tests and publish the verified files as above. A remaining error exits unsuccessfully. The retry never moves the full archive timestamps or rechecks unaffected documents. Expand the warning for each affected document’s source and last successful check.
+
 If a retry gets another CRTC 403, it can use a successful reading of that same source since the latest 09:41 UTC collection boundary. The page labels the blocked retry. The source check time, text history and last complete direct check keep their real dates. A previous cycle, different source, missing evidence or different error still requires review. Update the boundary in current_crtc_check and its tests if the schedule changes.
 
 ## Collection and publication

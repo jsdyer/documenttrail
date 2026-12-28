@@ -3,6 +3,11 @@ ready = "#diff article :is(ins, del)"
 
 
 def check(p, w):
+    if p.locator("#notice details").count():
+        p.click("#notice summary")
+        assert p.locator("#notice li a").count() > 0
+        assert "Last verified" in p.inner_text("#notice") or "No successful check" in p.inner_text("#notice")
+        p.click("#notice summary")
     p.click("#context")
     p.select_option("#doc", "privacy")
     p.wait_for_selector("#diff article")

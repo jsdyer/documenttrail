@@ -4,7 +4,7 @@ from archive import *
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
 from urllib.parse import urlencode
-import io, re, sys, unicodedata
+import argparse, io, re, unicodedata
 from datetime import timedelta
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -202,12 +202,28 @@ def current_crtc_check(source, saved, error, at):
     return due <= datetime.fromisoformat(saved["checked"]) <= at
 
 
-def collect(seed=None):
+def collect(seed=None, *, retry_crtc=False):
     result = read(DATA / "status.json", dict(documents={}))
     prior_complete = result.get("checked_at")
     errors = []
+    retried = []
+    if retry_crtc:
+        if seed or set(result["documents"]) != set(sources):
+            raise ValueError("Targeted checks require a direct connection and matching document list")
+        for k, s in sources.items():
+            saved = result["documents"][k]
+            if any(saved.get(field) != s.get(field) for field in ("url", "kind", "expect", "path")):
+                raise ValueError(f"Source changed for {k}. Run a full collection first.")
+    else:
+        result.pop("crtc_recheck", None)
     for k, s in sources.items():
         old = result["documents"].get(k, dict(versions=[]))
+        if retry_crtc:
+            if not old.get("error") or urlsplit(s.get("url", "")).hostname != "crtc.gc.ca":
+                if old.get("error"):
+                    errors.append(k + " · " + old["error"])
+                continue
+            retried.append(k)
         v = json.loads(dump(old["versions"]))
         try:
             if "path" in s:
@@ -261,6 +277,19 @@ def collect(seed=None):
         result["documents"][k] = {**s, **old}
     if not any(x["versions"] for x in result["documents"].values()):
         raise ValueError("No usable documents")
+    if retry_crtc:
+        # A targeted retry is never a full check. Keep the previous all-source
+        # timestamps and any outstanding failures from other publishers.
+        if not retried:
+            print("No incomplete CRTC documents to retry.")
+            return
+        result["crtc_recheck"] = dict(attempted=now(), documents=retried)
+        result["errors"] = errors
+        save(DATA / "status.json", result)
+        unresolved = [key for key in retried if result["documents"][key].get("error")]
+        if unresolved:
+            raise SystemExit("CRTC documents still unconfirmed · " + ", ".join(unresolved))
+        return
     confirmed = None
     if not errors and any(d.get("retry_note") for d in result["documents"].values()):
         # Never let a blocked retry advance the time of the last complete direct pass.
@@ -271,4 +300,8 @@ def collect(seed=None):
 
 
 if __name__ == "__main__":
-    collect(Path(sys.argv[1]) if len(sys.argv) > 1 else None)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("seed", type=Path, nargs="?")
+    parser.add_argument("--retry-crtc", action="store_true",
+                        help="Only retry unresolved CRTC documents against their original URLs")
+    collect(**vars(parser.parse_args()))

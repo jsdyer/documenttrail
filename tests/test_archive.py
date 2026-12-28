@@ -106,6 +106,45 @@ class Text(unittest.TestCase):
             self.assertIn("::warning::", log.call_args.args[0])
             self.assertTrue(c.read(path)["errors"])
 
+    def test_targeted_retry_does_not_redate_other_documents_or_a_full_check(self):
+        from unittest.mock import MagicMock
+        source = dict(url="https://crtc.gc.ca/eng/internet/code.htm", kind="HTML", expect="code")
+        other = dict(source, url="https://www.canada.ca/example")
+        checked = "2026-12-08T10:00:00Z"
+        denied = dict(checked=checked, versions=[dict(date="old", text_sha256="old")],
+                      error="HTTP Error 403: Forbidden")
+        snapshot = dict(checked_at=checked, attempted=checked,
+                        documents=dict(code={**source, **denied}, other={**other, **denied},
+                                       healthy=dict(**source, checked=checked, versions=[])))
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.geturl.return_value = source["url"]
+        response.read.return_value = b"<main><h1>Code</h1>" + b"x"*200 + b"</main>"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(c,"DATA",pathlib.Path(tmp)), \
+                patch.object(c,"sources",dict(code=source,other=other,healthy=source)), \
+                patch("urllib.request.urlopen",return_value=response) as fetch:
+            path = c.DATA/"status.json"
+            c.save(path,snapshot)
+            with self.assertRaises(ValueError):
+                c.collect(c.DATA, retry_crtc=True)
+            c.collect(retry_crtc=True)
+            fetch.assert_called_once()
+            saved = c.read(path)
+            self.assertEqual(saved["documents"]["other"],snapshot["documents"]["other"])
+            self.assertEqual(saved["documents"]["healthy"],snapshot["documents"]["healthy"])
+            self.assertEqual(saved["checked_at"],checked)
+            self.assertEqual(saved["attempted"],checked)
+            self.assertEqual(saved["crtc_recheck"]["documents"],["code"])
+            self.assertEqual(len(saved["documents"]["code"]["versions"]),2)
+            self.assertEqual(saved["errors"],["other · HTTP Error 403: Forbidden"])
+            c.save(path,snapshot)
+            fetch.side_effect=c.HTTPError(source["url"],403,"Forbidden",None,None)
+            with self.assertRaisesRegex(SystemExit, "still unconfirmed"):
+                c.collect(retry_crtc=True)
+            saved=c.read(path)
+            self.assertEqual(saved["documents"]["code"],snapshot["documents"]["code"])
+            self.assertEqual(len(saved["errors"]),2)
+
     def test_eccc_transition_retains_markdown_then_tracks_html_commits(self):
         s = c.sources["licence"]
 

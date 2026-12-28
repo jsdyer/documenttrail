@@ -40,18 +40,26 @@ export function fail(e) {
 export function status(d) {
   $("notice").hidden = !d.errors?.length;
   if (d.errors?.length) {
-    const names = Object.values(d.documents || {}).filter(doc => doc.error).map(doc => doc.name);
+    const failed = Object.values(d.documents || {}).filter(doc => doc.error);
     const attempts = el("details");
     attempts.append(el("summary", d.errors.length + " incomplete source " +
       (d.errors.length === 1 ? "check" : "checks") + " · Saved editions remain available"));
     attempts.append(el("p", "Check the publisher for newer wording."));
     const list = el("ul");
-    for (const name of names) list.append(el("li", name));
+    for (const doc of failed) {
+      const item = el("li");
+      const denied = /HTTP Error 403\b/.test(doc.error);
+      item.append(link(doc.name, doc.url),
+        denied ? " · Publisher denied the automated request (HTTP 403)." : " · Refresh incomplete.",
+        doc.checked ? " Last verified " + stamp(doc.checked) + "." : " No successful check recorded.");
+      list.append(item);
+    }
     attempts.append(list, link("Collection status", "./data/status.json"));
     $("notice").replaceChildren(attempts);
   }
   if ($("checked"))
-    $("checked").textContent = "Last check attempted " + stamp(d.attempted);
+    $("checked").textContent = "Full check attempted " + stamp(d.attempted) +
+      (d.crtc_recheck ? " · CRTC recheck " + stamp(d.crtc_recheck.attempted) : "");
 }
 export const stamp = (s) =>
   s
