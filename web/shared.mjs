@@ -59,7 +59,9 @@ export function status(d) {
   }
   if ($("checked"))
     $("checked").textContent = "Full check attempted " + stamp(d.attempted) +
-      (d.crtc_recheck ? " · CRTC recheck " + stamp(d.crtc_recheck.attempted) : "");
+      (d.crtc_recheck ? " · CRTC recheck " + stamp(d.crtc_recheck.attempted) : "") +
+      (d.crtc_recheck?.method === "vps_digest"
+        ? " · " + d.crtc_recheck.documents.length + " unchanged by file comparison" : "");
 }
 export const stamp = (s) =>
   s

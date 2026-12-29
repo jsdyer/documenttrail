@@ -33,6 +33,14 @@ To retry only failed CRTC documents on a connection where the publisher permits 
 
 If a retry gets another CRTC 403, it can use a successful reading of that same source since the latest 09:41 UTC collection boundary. The page labels the blocked retry. The source check time, text history and last complete direct check keep their real dates. A previous cycle, different source, missing evidence or different error still requires review. Update the boundary in current_crtc_check and its tests if the schedule changes.
 
+## Independent CRTC verification
+
+The optional [VPS collector](https://github.com/jsdyer/jsdyer.github.io/tree/main/services/source-recovery) can check four fixed CRTC documents after a GitHub access denial. Its only adapter file is `scripts/vps_recovery.py`. The collector uses the same public addresses and identification as this archive. It stops on an access denial, redirect, incomplete transfer or failed format check. Only the four identifiers and SHA-256 digests travel to GitHub.
+
+The watchdog App can send a fresh receipt to `vps-recovery.yml` on main. The receiver shares the archive writer lock. It checks the source definitions and the latest raw bytes recorded for each edition. Only an exact match for a document with an outstanding HTTP 403 updates that document’s confirmation time. The recheck preserves all text, page files, version dates, unrelated errors and full-pass timestamps. A changed file, even a change to page markup, requires normal direct collection and review. A same-cycle blocked retry can retain a successful independent check under the rule above.
+
+To add or edit a source, update the matching entry in `sources.json` and the fixed addresses and expected headings in `scripts/vps_recovery.py`. Collect any new edition normally first. Run the offline tests and build below, publish the receiver and update the adapter commit and file digest in the VPS manifest. Install the reviewed collector revision and check its local status. The collector needs no publisher credentials. A GitHub push alone cannot update the installed VPS code.
+
 ## Collection and publication
 
 The GitHub Actions schedule is `41 9 * * *` in UTC. Manual runs use the same writer lock. A push builds the saved archive offline. Pull requests cannot update the archive. The workflow checks out current main after acquiring the lock, validates the files, tests the site, then pushes the archive without force. A conflicting push fails safely and the recovery artifact preserves the attempted files. Review and merge only missing observations against the current archive. A skipped or delayed run cannot establish what happened during a gap.
